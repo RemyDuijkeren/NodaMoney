@@ -12,6 +12,7 @@ public class SmallestPossibleAmountOfCurrency
     private readonly CurrencyInfo _mga = CurrencyInfo.FromCode("MGA"); // Malagasy ariary
     private readonly CurrencyInfo _btc = CurrencyInfo.FromCode("BTC"); // Bitcoin
     private readonly CurrencyInfo _eth = CurrencyInfo.FromCode("ETH"); // Ethereum
+    private readonly CurrencyInfo _xno = CurrencyInfo.FromCode("XNO"); // Nano
 
     [Fact]
     public void WhenEuro_ThenShouldScaleBy100()
@@ -104,5 +105,18 @@ public class SmallestPossibleAmountOfCurrency
         _eth.MinorUnitIsDecimalBased.Should().BeTrue();
         _eth.MinimalAmount.Should().Be(0.000000000000000001m);
         _eth.DecimalDigits.Should().Be(18).And.Subject.Should().Be(_eth.Scale);
+    }
+
+    [Fact]
+    public void WhenNano_ThenShouldScaleCorrect()
+    {
+        _xno.MinorUnit.Should().Be(MinorUnit.Six);
+        _xno.MinorUnits.Should().Be(1_000_000);
+        _xno.ScaleFactor.Should().Be(1_000_000);
+        _xno.MinorUnitIsDecimalBased.Should().BeTrue();
+        _xno.MinimalAmount.Should().Be(0.000001m);
+        _xno.DecimalDigits.Should().Be(6).And.Subject.Should().Be(_xno.Scale);
+        _xno.Symbol.Should().Be("Ӿ");
+        _xno.IsIso4217.Should().BeFalse();
     }
 }

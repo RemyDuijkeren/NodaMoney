@@ -574,6 +574,10 @@ static class CurrencyRegistry
             new ("BTC", 0, MinorUnit.Eight, "Bitcoin", "₿") { IsIso4217 = false, IntroducedOn = new DateTime(2009, 1, 3) },
 
             // The smallest unit of Ethereum is called a wei, which is equivalent to 10E−18
-            new ("ETH", 0, MinorUnit.Eighteen, "Ethereum", "Ξ") { IsIso4217 = false, IntroducedOn = new DateTime(2015, 7, 30) }
+            new ("ETH", 0, MinorUnit.Eighteen, "Ethereum", "Ξ") { IsIso4217 = false, IntroducedOn = new DateTime(2015, 7, 30) },
+
+            // The smallest unit of Nano is called a raw (10E−30), beyond the scale of decimal; 10E−6 is the smallest amount a
+            // Nano node receives by default (receive_minimum).
+            new ("XNO", 0, MinorUnit.Six, "Nano", "Ӿ") { IsIso4217 = false }
         ];
 }
