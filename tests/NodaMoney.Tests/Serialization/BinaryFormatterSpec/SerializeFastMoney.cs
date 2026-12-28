@@ -34,6 +34,17 @@ public class SerializeFastMoney
         order.Total.Should().Be(Clone<FastMoneyOrder>(order).Total);
     }
 
+    [Fact]
+    public void WhenGettingObjectData_ThenShouldStoreMoneyMemberNamesWithFourDecimals()
+    {
+        var info = new SerializationInfo(typeof(FastMoney), new FormatterConverter());
+
+        ((ISerializable)new FastMoney(10.25m, "EUR")).GetObjectData(info, default);
+
+        info.GetDecimal("Amount").ToString(System.Globalization.CultureInfo.InvariantCulture).Should().Be("10.2500");
+        info.GetString("Currency").Should().Be("EUR");
+    }
+
     static T Clone<T>(object source)
     {
 #pragma warning disable SYSLIB0011, CS0618 // BinaryFormatter is obsolete; this spec covers the older runtimes that still have it.

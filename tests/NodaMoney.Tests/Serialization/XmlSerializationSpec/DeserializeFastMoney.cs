@@ -57,9 +57,19 @@ public class DeserializeFastMoney : XmlSerializationHelper
 
     [Theory]
     [InlineData("""<FastMoney Amount="10.25" Currency="EUR" />""")]
+    [InlineData("""<FastMoney Amount="1" Currency="EUR">10.25</FastMoney>""")]
+    public void WhenReadingLegacyAttributeShape_ThenShouldFailNamingTheLegacyShape(string xml)
+    {
+        Action action = () => DeserializeFromXml<FastMoney>(xml);
+
+        action.Should().Throw<InvalidOperationException>()
+            .WithInnerException<InvalidOperationException>().WithMessage("*legacy*");
+    }
+
+    [Theory]
     [InlineData("""<FastMoney>10.25</FastMoney>""")]
     [InlineData("""<FastMoney Currency="EUR">ten</FastMoney>""")]
-    public void WhenReadingLegacyOrInvalidXml_ThenShouldFail(string xml)
+    public void WhenReadingInvalidXml_ThenShouldFail(string xml)
     {
         Action action = () => DeserializeFromXml<FastMoney>(xml);
 

@@ -77,6 +77,24 @@ public class DeserializeFastMoney
     }
 
     [Fact]
+    public void WhenReadingLegacyObjectForm_ThenShouldFail()
+    {
+        Action action = () => JsonConvert.DeserializeObject<FastMoney>("{\"Amount\":10.25,\"Currency\":\"EUR\"}");
+
+        action.Should().Throw<JsonException>();
+    }
+
+    [Fact]
+    public void WhenConvertingCurrencyWithMoreThanFourDecimalsThroughTypeDescriptor_ThenShouldFail()
+    {
+        TypeConverter converter = TypeDescriptor.GetConverter(typeof(FastMoney));
+
+        Action action = () => converter.ConvertFromInvariantString("BTC 1.5");
+
+        action.Should().Throw<SerializationException>().WithInnerException<InvalidCurrencyException>();
+    }
+
+    [Fact]
     public void WhenConvertingOutOfRangeThroughTypeDescriptor_ThenShouldFailNamingTheRange()
     {
         TypeConverter converter = TypeDescriptor.GetConverter(typeof(FastMoney));

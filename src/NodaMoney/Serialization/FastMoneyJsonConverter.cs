@@ -30,17 +30,15 @@ public class FastMoneyJsonConverter : JsonConverter<FastMoney>
         if (!MoneyStringParser.TryParse(reader.GetString().AsSpan(), out decimal amount, out string currencyCode))
             throw new JsonException(InvalidFormatMessage);
 
-        CurrencyInfo currency;
         try
         {
-            currency = CurrencyInfo.FromCode(currencyCode);
+            // Inside the try, so a currency FastMoney cannot hold (more than 4 decimals, like BTC) fails as invalid input too.
+            return FastMoney.FromSerialized(amount, CurrencyInfo.FromCode(currencyCode), ex => new JsonException(FastMoney.OutOfRangeMessage, ex));
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidCurrencyException)
         {
             throw new JsonException(InvalidFormatMessage, ex);
         }
-
-        return FastMoney.FromSerialized(amount, currency, ex => new JsonException(FastMoney.OutOfRangeMessage, ex));
     }
 
     /// <inheritdoc />

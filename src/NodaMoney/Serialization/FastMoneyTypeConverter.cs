@@ -32,17 +32,15 @@ public class FastMoneyTypeConverter : TypeConverter
         if (!MoneyStringParser.TryParse(text.AsSpan(), out decimal amount, out string currencyCode))
             throw new SerializationException(InvalidFormatMessage);
 
-        CurrencyInfo currency;
         try
         {
-            currency = CurrencyInfo.FromCode(currencyCode);
+            // Inside the try, so a currency FastMoney cannot hold (more than 4 decimals, like BTC) fails as invalid input too.
+            return FastMoney.FromSerialized(amount, CurrencyInfo.FromCode(currencyCode), ex => new SerializationException(FastMoney.OutOfRangeMessage, ex));
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidCurrencyException)
         {
             throw new SerializationException(InvalidFormatMessage, ex);
         }
-
-        return FastMoney.FromSerialized(amount, currency, ex => new SerializationException(FastMoney.OutOfRangeMessage, ex));
     }
 
     /// <inheritdoc/>

@@ -119,6 +119,16 @@ public class DeserializeFastMoney
         action.Should().Throw<JsonException>().WithMessage("*invalid*");
     }
 
+    [Theory]
+    [InlineData("\"BTC 1.5\"")]
+    [InlineData("\"ETH 1.5\"")]
+    public void WhenReadingCurrencyWithMoreThanFourDecimals_ThenShouldFailAsInvalidJson(string json)
+    {
+        Action action = () => JsonSerializer.Deserialize<FastMoney>(json);
+
+        action.Should().Throw<JsonException>().WithInnerException<InvalidCurrencyException>();
+    }
+
     [Fact]
     public void WhenReadingNullIntoFastMoney_ThenShouldFail()
     {
