@@ -28,40 +28,18 @@ public class MoneyTypeConverter : TypeConverter
         if (value is not string jsonString)
             return base.ConvertFrom(context, culture, value!);
 
-        ReadOnlySpan<char> valueAsSpan = jsonString.AsSpan();
-        int spaceIndex = valueAsSpan.IndexOf(' ');
-        if (spaceIndex == -1)
+        if (jsonString.IndexOf(' ') == -1)
         {
             throw new FormatException(InvalidFormatMessage);
         }
 
-        ReadOnlySpan<char> currencySpan = valueAsSpan.Slice(0, spaceIndex);
-        ReadOnlySpan<char> amountSpan = valueAsSpan.Slice(spaceIndex + 1);
+        if (!MoneyStringParser.TryParse(jsonString.AsSpan(), out decimal amount, out string currencyCode))
+            throw new SerializationException(InvalidFormatMessage);
 
         try
         {
-#if NET5_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-            if (decimal.TryParse(amountSpan, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount))
-#else
-            if (decimal.TryParse(amountSpan.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount))
-#endif
-            {
-                CurrencyInfo currencyInfo = CurrencyInfo.FromCode(currencySpan.ToString());
-                return new Money(amount, currencyInfo);
-            }
-
-            // try reverse: 234.25 EUR
-#if NET5_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-            if (decimal.TryParse(currencySpan, NumberStyles.Any, CultureInfo.InvariantCulture, out amount))
-#else
-            if (decimal.TryParse(currencySpan.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out amount))
-#endif
-            {
-                CurrencyInfo currencyInfo = CurrencyInfo.FromCode(amountSpan.ToString());
-                return new Money(amount, currencyInfo);
-            }
-
-            throw new SerializationException(InvalidFormatMessage);
+            CurrencyInfo currencyInfo = CurrencyInfo.FromCode(currencyCode);
+            return new Money(amount, currencyInfo);
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidCurrencyException)
         {

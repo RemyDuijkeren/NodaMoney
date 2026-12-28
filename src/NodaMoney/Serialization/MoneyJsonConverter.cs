@@ -68,41 +68,14 @@ public class MoneyJsonConverter : JsonConverter<Money>
         if (valueChars.IsWhiteSpace())
             throw new JsonException(InvalidFormatMessage);
 
-        // Expecting '<Currency> <Amount>', like 'EUR 234.25', so search for space.
-        int spaceIndex = valueChars.IndexOf(' ');
-        if (spaceIndex == -1)
+        if (!MoneyStringParser.TryParse(valueChars, out decimal amount, out string currencyCode))
             throw new JsonException(InvalidFormatMessage);
-
-        // Split the string into currency and amount, like 'EUR' and '234.25'
-        ReadOnlySpan<char> currencySpan = valueChars.Slice(0, spaceIndex);
-        ReadOnlySpan<char> amountSpan = valueChars.Slice(spaceIndex + 1);
 
         try
         {
-#if NET5_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-            if (decimal.TryParse(amountSpan, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount))
-#else
-            if (decimal.TryParse(amountSpan.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount))
-#endif
-            {
-                // Use the configured context, or the ambient one, so a deserialized value behaves like a constructed one.
-                CurrencyInfo currencyInfo = CurrencyInfo.FromCode(currencySpan.ToString());
-                return new Money(amount, currencyInfo, _context);
-            }
-
-            // Retry using reverse format, like '234.25 EUR'
-#if NET5_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-            if (decimal.TryParse(currencySpan, NumberStyles.Any, CultureInfo.InvariantCulture, out amount))
-#else
-            if (decimal.TryParse(currencySpan.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out amount))
-#endif
-            {
-                // Use the configured context, or the ambient one, so a deserialized value behaves like a constructed one.
-                CurrencyInfo currencyInfo = CurrencyInfo.FromCode(amountSpan.ToString());
-                return new Money(amount, currencyInfo, _context);
-            }
-
-            throw new JsonException(InvalidFormatMessage);
+            // Use the configured context, or the ambient one, so a deserialized value behaves like a constructed one.
+            CurrencyInfo currencyInfo = CurrencyInfo.FromCode(currencyCode);
+            return new Money(amount, currencyInfo, _context);
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidCurrencyException)
         {
