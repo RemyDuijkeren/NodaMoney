@@ -300,7 +300,15 @@ FastMoney type is an optimized version of `Money` that:
 - aligns and converts with SqlMoney and OLE Automation Currency value (OACurrency)
 
 Only use FastMoney when you need the fastest performance, and you know what you're doing regarding currency rounding and
-don't mind the loss of precision. For presentation and formatting, convert `FastMoney` type to `Money`.
+don't mind the loss of precision. For presentation and formatting, convert `FastMoney` type to `Money`. `ToString()` returns
+fixed, culture-independent text like `EUR 10.2500`, not formatted output.
+
+FastMoney serializes in the same formats as `Money`, always with four decimals: `"EUR 10.2500"` for System.Text.Json,
+Newtonsoft.Json and `TypeConverter`, `<Price Currency="EUR">10.2500</Price>` for `XmlSerializer` and
+`DataContractSerializer`, and binary serialization on runtimes that still have `BinaryFormatter`. Read back as `FastMoney`,
+the value is exact, and an amount with more than four decimals is rounded the way the `FastMoney` constructor rounds it. Read
+back as `Money`, the usual `Money` rounding applies, so `EUR 10.1234` becomes 10.12 EUR in the default context. A `FastMoney`
+created with its own `MoneyContext` is read back with the default FastMoney context.
 
 Usage:
 

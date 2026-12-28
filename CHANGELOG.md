@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `FastMoney` serializes with System.Text.Json, Newtonsoft.Json, `TypeConverter`, `XmlSerializer`, `DataContractSerializer` and `BinaryFormatter`, in the same formats as `Money` and always with four decimals, like `"EUR 10.2500"`. Reading rounds to four decimals like the `FastMoney` constructor and rejects an amount outside its range.
+
+### Changed
+
+- `FastMoney.ToString()` returns the serialized text, like `EUR 10.2500`, in the invariant culture. It returned the compiler-generated record text, including the whole `MoneyContext`.
+
+### Fixed
+
+- Deserializing `FastMoney` from `{"Amount":10.25,"Currency":"EUR"}` with System.Text.Json fails instead of returning 0 EUR. FastMoney was written as an object with its `MoneyContext`, which could not be read back.
+
 ## [2.11.0] - 2026-11-21
 
 ### Added
