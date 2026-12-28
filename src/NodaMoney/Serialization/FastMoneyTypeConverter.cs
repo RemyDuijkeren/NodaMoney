@@ -42,14 +42,7 @@ public class FastMoneyTypeConverter : TypeConverter
             throw new SerializationException(InvalidFormatMessage, ex);
         }
 
-        try
-        {
-            return new FastMoney(amount, currency);
-        }
-        catch (ArgumentOutOfRangeException ex)
-        {
-            throw new SerializationException(FastMoney.OutOfRangeMessage, ex);
-        }
+        return FastMoney.FromSerialized(amount, currency, ex => new SerializationException(FastMoney.OutOfRangeMessage, ex));
     }
 
     /// <inheritdoc/>

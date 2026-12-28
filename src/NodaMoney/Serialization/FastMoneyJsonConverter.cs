@@ -40,14 +40,7 @@ public class FastMoneyJsonConverter : JsonConverter<FastMoney>
             throw new JsonException(InvalidFormatMessage, ex);
         }
 
-        try
-        {
-            return new FastMoney(amount, currency);
-        }
-        catch (ArgumentOutOfRangeException ex)
-        {
-            throw new JsonException(FastMoney.OutOfRangeMessage, ex);
-        }
+        return FastMoney.FromSerialized(amount, currency, ex => new JsonException(FastMoney.OutOfRangeMessage, ex));
     }
 
     /// <inheritdoc />

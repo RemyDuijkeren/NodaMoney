@@ -13,8 +13,8 @@ namespace NodaMoney;
 [Serializable]
 [TypeConverter(typeof(FastMoneyTypeConverter))] // Used by Newtonsoft.Json to do the serialization.
 [JsonConverter(typeof(FastMoneyJsonConverter))] // Used by System.Text.Json to do the serialization.
-// IXmlSerializable used for XML serialization (ReadXml, WriteXml, GetSchema),
-// ISerializable for binary and DataContract serialization (GetObjectData, ctor(SerializationInfo, StreamingContext))
+// IXmlSerializable is used by XmlSerializer and also by DataContractSerializer, which prefers it over ISerializable.
+// ISerializable is used for binary serialization (GetObjectData, ctor(SerializationInfo, StreamingContext)).
 public readonly partial record struct FastMoney : IXmlSerializable, ISerializable
 {
     internal const string OutOfRangeMessage =
@@ -52,7 +52,7 @@ public readonly partial record struct FastMoney : IXmlSerializable, ISerializabl
     /// (it gives 10 for 10.0000 but 0.0000 for zero).</remarks>
     internal decimal AmountWithFourDecimals => OACurrencyAmount * 0.0001m;
 
-    /// <summary>Gets the serialized form shared with <see cref="Money"/>, like "EUR 10.2500".</summary>
+    /// <summary>Returns the serialized form shared with <see cref="Money"/>, like "EUR 10.2500".</summary>
     internal string ToSerializedString() =>
         $"{Currency.Code.ToString(CultureInfo.InvariantCulture)} {AmountWithFourDecimals.ToString(CultureInfo.InvariantCulture)}";
 
@@ -62,7 +62,6 @@ public readonly partial record struct FastMoney : IXmlSerializable, ISerializabl
         if (info == null)
             throw new ArgumentNullException(nameof(info));
 
-        // Same member names as Money.
         info.AddValue("Amount", AmountWithFourDecimals);
         info.AddValue("Currency", new CurrencyTypeConverter().ConvertToString(Currency));
     }
@@ -99,7 +98,6 @@ public readonly partial record struct FastMoney : IXmlSerializable, ISerializabl
         if (writer == null)
             throw new ArgumentNullException(nameof(writer));
 
-        // Same shape as Money: <Price Currency="EUR">10.2500</Price>
         writer.WriteAttributeString("Currency", new CurrencyTypeConverter().ConvertToString(Currency));
         writer.WriteString(AmountWithFourDecimals.ToString(CultureInfo.InvariantCulture));
     }
@@ -111,7 +109,7 @@ public readonly partial record struct FastMoney : IXmlSerializable, ISerializabl
 
     /// <summary>Creates the value like the constructor does, with FastMoney's own default context, so a read value
     /// behaves like a constructed one. An amount outside the range fails with the error the caller's route uses.</summary>
-    static FastMoney FromSerialized(decimal amount, Currency currency, Func<ArgumentOutOfRangeException, Exception> outOfRange)
+    internal static FastMoney FromSerialized(decimal amount, Currency currency, Func<ArgumentOutOfRangeException, Exception> outOfRange)
     {
         try
         {
