@@ -102,6 +102,12 @@ public readonly partial record struct FastMoney // TODO add interface IMoney or 
         _currency = currency;
     }
 
+    /// <summary>Returns the currency code and the amount with its 4 decimals, like "EUR 10.2500", in the invariant culture.</summary>
+    /// <returns>The same text FastMoney is serialized as.</returns>
+    /// <remarks>This is not a formatting API: there are no format strings and the current culture is ignored.
+    /// Convert to <see cref="Money"/> to format an amount for display.</remarks>
+    public override string ToString() => ToSerializedString();
+
     /// <summary>Builds an instance straight from OA currency ticks that need no further rounding. Validates the
     /// currency (through the <see cref="Currency"/> init accessor) and the context like the constructor does.</summary>
     private static FastMoney FromTicks(long ticks, Currency currency, MoneyContext context)
