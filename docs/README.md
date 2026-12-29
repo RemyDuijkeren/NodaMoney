@@ -99,6 +99,7 @@ Money euro = new Money(765.425m, "EUR", MidpointRounding.AwayFromZero); // EUR 7
 Money money = new Money(10m, "EUR");
 var (amount, currency) = money;
 ```
+To [compare midpoint rounding in C# and SQL Server](https://quorumproof.com/tools/dotnet-bankers-rounding-tester/), enter `1530.85` at `50%` to reproduce `765.425`, then try `-1530.85` to see how both methods handle a negative amount.
 
 **Money operations**
 
