@@ -37,9 +37,11 @@ public class SerializeFastMoney
     [Fact]
     public void WhenGettingObjectData_ThenShouldStoreMoneyMemberNamesWithFourDecimals()
     {
+#pragma warning disable SYSLIB0050 // Formatter-based serialization is obsolete; this checks what BinaryFormatter would store.
         var info = new SerializationInfo(typeof(FastMoney), new FormatterConverter());
 
         ((ISerializable)new FastMoney(10.25m, "EUR")).GetObjectData(info, default);
+#pragma warning restore SYSLIB0050
 
         info.GetDecimal("Amount").ToString(System.Globalization.CultureInfo.InvariantCulture).Should().Be("10.2500");
         info.GetString("Currency").Should().Be("EUR");
