@@ -21,8 +21,8 @@ public class SplitMoney
                 .And.ContainItemsAssignableTo<Money>()
                 .And.ContainInOrder(new[]
                 {
-                        new Money(0.02m, "EUR"),
-                        new Money(0.03m, "EUR")
+                        new Money(0.03m, "EUR"),
+                        new Money(0.02m, "EUR")
                 });
 
             enumerable.Sum(m => m.Amount).Should().Be(_eurocent5.Amount);
@@ -108,8 +108,8 @@ public class SplitMoney
             MoneyContext context = MoneyContext.Create(options => options.MaxScale = 4);
             var money = new Money(1m, "EUR", context);
 
-            money.Split(3).Select(m => m.Amount).Should().Equal(0.3333m, 0.3333m, 0.3334m);
-            money.Split([1, 1, 1]).Select(m => m.Amount).Should().Equal(0.3333m, 0.3333m, 0.3334m);
+            money.Split(3).Select(m => m.Amount).Should().Equal(0.3334m, 0.3333m, 0.3333m);
+            money.Split([1, 1, 1]).Select(m => m.Amount).Should().Equal(0.3334m, 0.3333m, 0.3333m);
         }
 
     [Fact]
@@ -127,5 +127,60 @@ public class SplitMoney
 
             action.Should().Throw<ArgumentOutOfRangeException>()
                 .WithMessage("*1*");
+        }
+
+    [Theory]
+    [InlineData("100", "JPY", 60)]
+    [InlineData("0.05", "EUR", 8)]
+    [InlineData("100", "EUR", 365)]
+    [InlineData("1200", "USD", 365)]
+    public void WhenSplittingIntoManyShares_ThenSharesDifferByAtMostOneMinorUnit(string amountText, string currency, int shares)
+    {
+            decimal amount = decimal.Parse(amountText, System.Globalization.CultureInfo.InvariantCulture);
+            var money = new Money(amount, currency);
+
+            var enumerable = money.Split(shares).ToList();
+
+            enumerable.Should().HaveCount(shares);
+            enumerable.Sum(m => m.Amount).Should().Be(amount);
+            enumerable.Should().OnlyContain(m => m.Amount >= 0m);
+            (enumerable.Max(m => m.Amount) - enumerable.Min(m => m.Amount))
+                .Should().BeLessThanOrEqualTo(money.Currency.IsMinorUnit2 ? 0.01m : 1m);
+        }
+
+    [Fact]
+    public void WhenSplitting5CentsByEightRatios_ThenNoShareIsNegative()
+    {
+            var enumerable = _eurocent5.Split([1, 1, 1, 1, 1, 1, 1, 1]).ToList();
+
+            enumerable.Sum(m => m.Amount).Should().Be(_eurocent5.Amount);
+            enumerable.Should().OnlyContain(m => m.Amount >= 0m);
+            enumerable.Select(m => m.Amount).Should().Equal(0.01m, 0.01m, 0.01m, 0.01m, 0.01m, 0m, 0m, 0m);
+        }
+
+    [Fact]
+    public void WhenSplittingNegativeAmount_ThenSharesDifferByAtMostOneMinorUnit()
+    {
+            var enumerable = new Money(-0.05m, "EUR").Split(8).ToList();
+
+            enumerable.Sum(m => m.Amount).Should().Be(-0.05m);
+            enumerable.Should().OnlyContain(m => m.Amount <= 0m);
+            (enumerable.Max(m => m.Amount) - enumerable.Min(m => m.Amount)).Should().BeLessThanOrEqualTo(0.01m);
+        }
+
+    [Fact]
+    public void WhenDividingByOne_ThenSingleShareIsTheWholeAmount()
+    {
+            _euro1.Split(1).Should().Equal(_euro1);
+            _euro1.Split([1]).Should().Equal(_euro1);
+        }
+
+    [Fact]
+    public void WhenDividingByZero_ThrowArgumentOutOfRangeException()
+    {
+            Action action = () => _euro1.Split(0).ToList();
+
+            action.Should().Throw<ArgumentOutOfRangeException>()
+                .WithMessage("*greater than or equal to 1*");
         }
 }
